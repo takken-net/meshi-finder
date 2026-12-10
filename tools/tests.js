@@ -178,6 +178,7 @@ ok('save に _hay が混ざらない', !saved.includes('_hay'), saved.slice(0, 1
 
 /* バックアップ催促 — 件数だけで判定し、exportJSON/importJSON を呼ぶと基準が同期すること */
 eq('初期状態は催促なし', needsBackupReminder(), false);
+DB.settings.shopsAtLastBackup = DB.shops.length;   // ここを基準に、ちょうどしきい値ぶん増やす
 for(let i=0;i<BACKUP_REMIND_EVERY;i++) putShop(newShop({ name:`催促用${i}` }));
 eq('しきい値ぶん増えると未保存件数が一致', unbackedUpCount(), BACKUP_REMIND_EVERY);
 eq('しきい値に達すると催促する',           needsBackupReminder(), true);

@@ -23,7 +23,9 @@ function handleShare(){
   const q = new URLSearchParams(location.search || '');
   if(!q.has('title') && !q.has('text') && !q.has('url')) return;
 
-  SHARE = parseShared(q.get('title') || '', q.get('text') || '', q.get('url') || '');
+  const rawTitle = q.get('title') || '', rawText = q.get('text') || '', rawUrl = q.get('url') || '';
+  SHARE = parseShared(rawTitle, rawText, rawUrl);
+  SHARE.raw = { title: rawTitle, text: rawText, url: rawUrl };   // 調整用。実物を見て parseShared を直したら消す
 
   /* URLからパラメータを消す。これを忘れると再読み込みで二重登録になる */
   try{ history.replaceState(null, '', location.pathname); }catch(e){}
@@ -95,6 +97,12 @@ function shareFormHTML(){
       <p class="mini">${DB.settings.apiKey
         ? '登録後、Google から座標・カテゴリ・営業時間を取りにいきます。'
         : '位置情報はあとでまとめて取得できます（設定タブでAPIキーを入れた場合）。'}</p>
+      ${SHARE.raw ? `<details class="mt"><summary class="mini">受け取った内容（調整用）</summary>
+        <p class="mini">title: ${esc(SHARE.raw.title)||'（空）'}</p>
+        <p class="mini">text: ${esc(SHARE.raw.text)||'（空）'}</p>
+        <p class="mini">url: ${esc(SHARE.raw.url)||'（空）'}</p>
+        <p class="mini">→ 住所の手がかり: ${esc(SHARE.addr)||'（なし）'}</p>
+      </details>` : ''}
     </div>`;
 }
 const shareDefaultList = () => '行ってみたい';    // 共有登録の既定リスト（確認画面で変更可）
