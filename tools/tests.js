@@ -176,6 +176,17 @@ const saved = window.__mem[LS_KEY] || '';
 ok('save の中身が JSON として読める', (() => { try{ JSON.parse(saved); return true; }catch(e){ return false; } })());
 ok('save に _hay が混ざらない', !saved.includes('_hay'), saved.slice(0, 160));
 
+/* バックアップ催促 — 件数だけで判定し、exportJSON/importJSON を呼ぶと基準が同期すること */
+eq('初期状態は催促なし', needsBackupReminder(), false);
+for(let i=0;i<BACKUP_REMIND_EVERY;i++) putShop(newShop({ name:`催促用${i}` }));
+eq('しきい値ぶん増えると未保存件数が一致', unbackedUpCount(), BACKUP_REMIND_EVERY);
+eq('しきい値に達すると催促する',           needsBackupReminder(), true);
+DB.settings.shopsAtLastBackup = DB.shops.length;   // exportJSON が行う更新を模す（実ダウンロードは走らせない）
+eq('基準を更新すると未保存件数が0に戻る', unbackedUpCount(), 0);
+eq('基準を更新すると催促が消える',       needsBackupReminder(), false);
+while(DB.shops.length > 2) delShop(DB.shops[DB.shops.length-1].id);   // 後続のテストに影響しないよう戻す
+DB.settings.shopsAtLastBackup = 0;
+
 /* バックアップにAPIキーが漏れないこと（バックアップはメール等で運ばれるファイルのため） */
 DB.settings.apiKey = 'AIzaSECRET-TEST-KEY';
 const bk = backupJSON();
@@ -268,6 +279,13 @@ for(const [k, name] of TABS){
   noThrow(`render() が通る: ${name}`, () => render());
 }
 TAB = 'shops';
+
+/* バックアップ催促がヘッダーに反映されること */
+DB.settings.shopsAtLastBackup = DB.shops.length; render();
+ok('催促なしのときヘッダーに出ない', $('#hdr-info').innerHTML === '');
+DB.settings.shopsAtLastBackup = DB.shops.length - BACKUP_REMIND_EVERY; render();
+ok('催促があるときヘッダーに出る', $('#hdr-info').innerHTML.includes('未バックアップ'));
+DB.settings.shopsAtLastBackup = DB.shops.length; render();
 
 /* 店の詳細・編集 */
 SEL.shop = DB.shops[0].id; SEL.edit = false;

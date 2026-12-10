@@ -35,6 +35,9 @@ function render(){
     `<button class="${k===TAB?'on':''}" onclick="go('${k}')">
        <i>${ic}</i><span>${l}</span></button>`).join('');
 
+  $('#hdr-info').innerHTML = needsBackupReminder()
+    ? `<button class="hdr-nudge" onclick="go('set')">⚠ ${fmt(unbackedUpCount())}軒 未バックアップ</button>` : '';
+
   $('#view').innerHTML = (VIEWS[TAB] || (()=>emptyBox('準備中です')))();
 
   if(AFTER[TAB]) AFTER[TAB]();

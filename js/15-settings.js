@@ -117,6 +117,7 @@ VIEWS.set = () => `
     <h3 class="mt2">データ</h3>
     <p class="mini">データはこの端末のブラウザ内にだけ保存されています。
       機種変更やブラウザのデータ消去で消えるため、ときどき書き出しておいてください。</p>
+    ${needsBackupReminder() ? `<p class="mini warn">前回のバックアップから ${fmt(unbackedUpCount())} 軒 増えています。書き出しをお勧めします。</p>` : ''}
     <div class="row gap mt">
       <button class="pri" onclick="exportJSON()">バックアップを書き出す</button>
       <button onclick="document.getElementById('impjson').click()">復元する</button>

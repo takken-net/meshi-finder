@@ -24,6 +24,7 @@ function seed(){
       lastPos: null,           // 直近の測位結果 {lat,lng,at}
       unknownHours: true,      // 営業時間が不明な店も結果に出す
       lastRoulette: '',        // 直前のルーレット結果（連続で同じ店を出さないため）
+      shopsAtLastBackup: 0,    // 最後に書き出した時点の店数（バックアップ催促の基準）
     },
     _v: 1,
   };
@@ -78,6 +79,7 @@ function migrate(){
   if(s.lastPos     == null) s.lastPos = null;
   if(s.unknownHours== null) s.unknownHours = true;
   if(s.lastRoulette== null) s.lastRoulette = '';
+  if(s.shopsAtLastBackup == null) s.shopsAtLastBackup = 0;
 
   /* 日付が変わっていたら本日の使用回数をリセット */
   if(s.usage.date !== today()) s.usage = { date: today(), n: 0 };
@@ -166,8 +168,13 @@ function exportJSON(){
   a.href = URL.createObjectURL(new Blob([backupJSON()], { type:'application/json' }));
   a.download = `食べ探バックアップ_${today()}.json`;
   a.click();
+  DB.settings.shopsAtLastBackup = DB.shops.length;
+  save(); render();
   toast('バックアップを書き出しました（APIキーは含まれません）');
 }
+/** 前回バックアップからの未保存ぶん（0なら催促の必要なし） */
+const unbackedUpCount = () => Math.max(0, DB.shops.length - (DB.settings.shopsAtLastBackup||0));
+const needsBackupReminder = () => unbackedUpCount() >= BACKUP_REMIND_EVERY;
 function importJSON(inp){
   const f = inp.files[0]; if(!f) return;
   const r = new FileReader();
@@ -179,6 +186,7 @@ function importJSON(inp){
       const key = (DB && DB.settings && DB.settings.apiKey) || '';   // この端末のキーは残す
       DB = next; migrate();
       if(!DB.settings.apiKey) DB.settings.apiKey = key;
+      DB.settings.shopsAtLastBackup = DB.shops.length;   // 復元直後は「同期済み」扱い
       save(); render();
       toast(`${DB.shops.length} 軒を復元しました`);
     }catch(err){ alert('読み込めませんでした: ' + err.message); }
