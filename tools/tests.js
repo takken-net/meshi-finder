@@ -1743,7 +1743,7 @@ ok('Leaflet が読み込まれている', typeof L !== 'undefined');
 DB = seed(); migrate();
 /* ピンの色は「いま営業中か」で変わります。テストを実時刻に左右されないよう、
    常に営業中になる24時間営業の店で確かめます */
-putShop(newShop({ name:'近い店', genres:['izakaya'], lat:35.6820, lng:139.7680,
+putShop(newShop({ name:'近い店', genres:['izakaya'], lat:35.6820, lng:139.7680, myRate:4,
                   hours: normHours({ periods:[{ open:{day:0,hour:0,minute:0} }] }) }));
 putShop(newShop({ name:'遠い店', genres:['sushi'], lat:35.6285, lng:139.7387 }));
 putShop(newShop({ name:'位置なしの店', genres:['chuka'] }));
@@ -1763,6 +1763,8 @@ ok('営業時間が不明な店は別のピン',   $('#map').innerHTML.includes(
 ok('現在地のピンがある',             $('#map').innerHTML.includes('pin here'));
 ok('ピンにジャンルの絵文字が出る',   $('#map').innerHTML.includes('🍺'));
 ok('絵文字は白い円バッジの中に入る', $('#map').innerHTML.includes('class="pin-dot">🍺'));
+ok('My評価があるピンにはバッジが出る', $('#map').innerHTML.includes('class="pin-rate">★4'));
+eq('My評価のバッジはその店の分だけ',   ($('#map').innerHTML.match(/class="pin-rate"/g) || []).length, 1);
 
 /* タブを移ると必ず後始末される（残すとイベントが宙に浮いて後で落ちる） */
 TAB = 'find';

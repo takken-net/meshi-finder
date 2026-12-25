@@ -78,9 +78,13 @@ function pinShop(s){
   const o = isOpen(s);
   const cls = o === true ? 'open' : o === false ? 'closed' : 'unknown';
   const g = (s.genres || [])[0];
+  const rate = num(s.myRate);
   return L.divIcon({
     className: '',
-    html: `<div class="pin ${cls}"><span class="pin-dot">${g ? genreOf(g).icon : '🍴'}</span></div>`,
+    html: `<div class="pin ${cls}">
+      <span class="pin-dot">${g ? genreOf(g).icon : '🍴'}</span>
+      ${rate ? `<span class="pin-rate">★${rate}</span>` : ''}
+    </div>`,
     iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -18],
   });
 }

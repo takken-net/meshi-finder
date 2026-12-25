@@ -227,12 +227,23 @@ select.fld{ appearance:none; padding-right:28px;
    くっきり見せる（しずく本体の色がどれだけ濃くても絵文字が埋もれない）。
    出現時に小さくポップするアニメーションを付けて、置かれた感を出す。 */
 .pin{
+  position:relative;
   width:34px; height:34px; border-radius:50% 50% 50% 4px;
   transform:rotate(-45deg) scale(0);
   display:flex; align-items:center; justify-content:center;
   background:var(--pin-c, var(--na));
   box-shadow:0 3px 10px rgba(0,0,0,.32), inset 0 1px 2px rgba(255,255,255,.4);
   animation:pin-pop .32s cubic-bezier(.34,1.56,.64,1) both;
+}
+/* My評価のバッジ。タップしなくても一目で分かるよう、ピンの右肩に乗せる。
+   親(.pin)が-45度回っているので、文字が水平に見えるよう+45度で打ち消す */
+.pin .pin-rate{
+  position:absolute; top:-7px; right:-10px;
+  padding:1px 4px; border-radius:999px;
+  background:#f4b400; color:#3a2a00;
+  font-size:10px; font-weight:700; line-height:1.3; white-space:nowrap;
+  transform:rotate(45deg);
+  box-shadow:0 1px 2px rgba(0,0,0,.35);
 }
 .pin .pin-dot{
   width:22px; height:22px; border-radius:50%;
