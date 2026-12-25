@@ -397,6 +397,17 @@ SHOP_Q = { kw:'', sort:'name', only:'fav' };
 eq('ピン留めだけに絞れる',     (shopListItemsHTML().match(/class="card"/g) || []).length, 1);
 SHOP_Q = { kw:'', sort:'name', only:'' };
 
+/* 「登録が新しい順＋My評価順」— 登録日を優先し、同じ日ならMy評価で並び替える */
+const nrA = putShop(newShop({ name:'新順テストA', createdAt:'2020-01-01', myRate:3 }));
+const nrB = putShop(newShop({ name:'新順テストB', createdAt:'2020-01-02', myRate:1 }));
+const nrC = putShop(newShop({ name:'新順テストC', createdAt:'2020-01-02', myRate:5 }));
+SHOP_Q = { kw:'新順テスト', sort:'new_rate', only:'' };
+const nrOrder = [...shopListItemsHTML().matchAll(/新順テスト[ABC]/g)].map(m => m[0]);
+eq('新しい日が先に来る',         nrOrder[2], '新順テストA');
+eq('同じ日ならMy評価が高い順',   nrOrder.slice(0,2).join(','), '新順テストC,新順テストB');
+delShop(nrA.id); delShop(nrB.id); delShop(nrC.id);
+SHOP_Q = { kw:'', sort:'name', only:'' };
+
 /* ============================================================
    9. リンク生成
    ============================================================ */
@@ -599,6 +610,16 @@ eq('営業中のみ＋不明は隠す（営業時間内）', searchShops({ openO
 eq('営業中のみ＋不明は隠す（営業時間外）', searchShops({ openOnly:true }, HERE, wm(1,16,0)).length, 0);
 DB.settings.unknownHours = true;
 
+/* 並び順「My評価優先」— 既定の近い順との切り替え */
+eq('sort未指定は従来どおり近い順',
+   searchShops({}, HERE, wm(1,12,0))[0].s.id, near1.id);
+far1.myRate = 5; putShop(far1);                 // 遠いが高評価の店を作る
+let rr = searchShops({ sort:'rate_dist' }, HERE, wm(1,12,0));
+eq('My評価優先: 評価の高い店が先に来る（遠くても）', rr[0].s.id, far1.id);
+eq('同じ評価なら距離が分かる方を先に',               rr[1].s.id, nopos.id);
+eq('評価の低い店は後ろ',                             rr[2].s.id, near1.id);
+far1.myRate = 0; putShop(far1);                 // 後続のテストに影響しないよう戻す
+
 /* ============================================================
    14. ルーレット
    ============================================================ */
@@ -672,6 +693,7 @@ GEO = 'ok';
 
 noThrow('結果画面（リスト）', () => VIEWS.result());
 ok('起点があれば範囲の選択欄が出る（リスト表示でも）', VIEWS.result().includes('表示する範囲'));
+ok('起点があれば並び順の選択欄も出る',                 VIEWS.result().includes('並び順'));
 SEL.sub = 'map';
 noThrow('結果画面（地図）',   () => VIEWS.result());
 ok('地図表示でも範囲の選択欄が出る', VIEWS.result().includes('表示する範囲'));
@@ -679,8 +701,14 @@ SEL.sub = '';
 
 const posBefore = POS;
 POS = null;
-ok('起点が無ければ範囲の選択欄は出さない', !VIEWS.result().includes('表示する範囲'));
+ok('起点が無ければ範囲の選択欄は出さない',   !VIEWS.result().includes('表示する範囲'));
+ok('起点が無ければ並び順の選択欄も出さない', !VIEWS.result().includes('並び順'));
 POS = posBefore;
+
+Q.sort = 'rate_dist';
+ok('並び順をMy評価優先にすると要約文言が変わる', condHTML().includes('My評価優先'));
+Q.sort = 'dist';
+ok('近い順のときは要約文言が「から近い順」', condHTML().includes('から近い順'));
 
 Q.radius = 840;
 ok('選択欄にいまの範囲が反映される', /value="840"[^>]*selected/.test(VIEWS.result()));

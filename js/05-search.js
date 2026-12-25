@@ -165,7 +165,7 @@ function searchShops(q, pos, at){
      外した件数は画面側で「位置未取得の N 軒は除外」と伝えます */
   if(q.radius && pos) rows = rows.filter(r => r.dist != null && r.dist <= num(q.radius));
 
-  rows.sort(cmpRow);
+  rows.sort(q.sort === 'rate_dist' ? cmpRowRateFirst : cmpRow);
   return rows;
 }
 
@@ -176,6 +176,15 @@ function cmpRow(a, b){
   if(a.dist != null) return -1;
   if(b.dist != null) return 1;
   return num(b.s.myRate) - num(a.s.myRate) || a.s.nameKey.localeCompare(b.s.nameKey, 'ja');
+}
+/** My評価を優先し、同じ評価なら近い順（距離が分からない店は末尾へ） */
+function cmpRowRateFirst(a, b){
+  const r = num(b.s.myRate) - num(a.s.myRate);
+  if(r) return r;
+  if(a.dist != null && b.dist != null) return a.dist - b.dist || a.s.nameKey.localeCompare(b.s.nameKey, 'ja');
+  if(a.dist != null) return -1;
+  if(b.dist != null) return 1;
+  return a.s.nameKey.localeCompare(b.s.nameKey, 'ja');
 }
 
 /* ------------------------------------------------------------

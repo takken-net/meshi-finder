@@ -23,6 +23,11 @@ VIEWS.result = () => {
       <select class="fld" onchange="Q.radius=num(this.value); render();">
         ${RADIUS_OPTS.map(([v,l]) =>
           `<option value="${v}" ${num(Q.radius)===v?'selected':''}>${l}</option>`).join('')}
+      </select>
+      <label class="lbl mt">並び順</label>
+      <select class="fld" onchange="Q.sort=this.value; render();">
+        <option value="dist"      ${Q.sort!=='rate_dist'?'selected':''}>近い順</option>
+        <option value="rate_dist" ${Q.sort==='rate_dist'?'selected':''}>My評価優先（同評価は近い順）</option>
       </select>` : ''}
 
     <div class="subtabs mt">
@@ -39,7 +44,9 @@ VIEWS.result = () => {
 /** いまの検索条件を文章で表す */
 function condHTML(){
   const p = [];
-  p.push(POS ? `📍 ${esc(POS.label)}から近い順` : '📍 起点なし（評価順）');
+  p.push(POS
+    ? (Q.sort === 'rate_dist' ? `📍 ${esc(POS.label)}（My評価優先）` : `📍 ${esc(POS.label)}から近い順`)
+    : '📍 起点なし（評価順）');
   if(Q.genres.length) p.push(genreLabels(Q.genres).join('・'));
   if(Q.kw)            p.push(`「${esc(Q.kw)}」`);
   if(Q.openOnly)      p.push('営業中');

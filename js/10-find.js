@@ -1,7 +1,7 @@
 /* ============================================================
    10. 探す画面
    ============================================================ */
-let Q      = { genres:[], kw:'', openOnly:false, radius:0, rate:0 };
+let Q      = { genres:[], kw:'', openOnly:false, radius:0, rate:0, sort:'dist' };
 let POS    = null;            // 検索の起点 { lat, lng, acc, label }
 let GEO    = 'idle';          // idle | loading | ok | deny | fail
 let GEOERR = '';

@@ -30,6 +30,7 @@ function shopListHTML(){
         <option value="name"   ${SHOP_Q.sort==='name'  ?'selected':''}>名前順</option>
         <option value="new"    ${SHOP_Q.sort==='new'   ?'selected':''}>登録が新しい順</option>
         <option value="rate"   ${SHOP_Q.sort==='rate'  ?'selected':''}>My評価順</option>
+        <option value="new_rate" ${SHOP_Q.sort==='new_rate'?'selected':''}>登録が新しい順＋My評価順</option>
       </select>
       <select class="fld sm" onchange="SHOP_Q.only=this.value; renderShopList()">
         <option value=""        ${SHOP_Q.only===''       ?'selected':''}>すべて</option>
@@ -58,6 +59,9 @@ function shopListItemsHTML(){
 
   if(SHOP_Q.sort === 'new')       list.sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
   else if(SHOP_Q.sort === 'rate') list.sort((a,b) => num(b.myRate) - num(a.myRate) || a.nameKey.localeCompare(b.nameKey));
+  else if(SHOP_Q.sort === 'new_rate')
+    list.sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||'')
+                     || num(b.myRate) - num(a.myRate) || a.nameKey.localeCompare(b.nameKey));
   else                            list.sort((a,b) => a.nameKey.localeCompare(b.nameKey, 'ja'));
 
   if(!list.length) return emptyBox(
