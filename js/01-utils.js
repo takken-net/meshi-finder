@@ -8,7 +8,7 @@ const BACKUP_REMIND_EVERY = 10;   // この件数ぶん増えたらバックア�
 const TABS = [
   ['find',   '探す', '🔍'],
   ['result', '結果', '📋'],
-  ['shops',  'お店', '🏠'],
+  ['shops',  '登録店', '🏠'],
   ['data',   '取込', '📥'],
   ['set',    '設定', '⚙'],
 ];

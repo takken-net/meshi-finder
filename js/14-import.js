@@ -323,7 +323,7 @@ function queuePanelHTML(pend, backlog){
     位置が未取得の店が ${fmt(pend)} 軒あります${backlog ? `<br>（ほか、最寄り駅が未確認の店も ${fmt(backlog)} 軒）` : ''}。<br>
     自動で埋めるには<a onclick="go('set')">設定タブ</a>で Google の APIキーを入れてください
     （この端末でまだ入れていなければ、他の端末で使っているのと同じキーを貼れば動きます）。
-    <span class="mini">キーが無くても、お店タブで1軒ずつ手入力できます。</span></div>`;
+    <span class="mini">キーが無くても、登録店タブで1軒ずつ手入力できます。</span></div>`;
 
   const days = Math.ceil(queueLeft() / Math.max(1, num(DB.settings.dailyLimit)));
   return `
@@ -370,7 +370,7 @@ function ambiguousPanelHTML(){
 
     ${bad.length ? `
       <h3 class="mt2">見つからなかった店 <span class="mini">${fmt(bad.length)} 軒</span></h3>
-      <p class="mini">お店タブから位置を手で入れるか、店名を直して取り直してください。</p>
+      <p class="mini">登録店タブから位置を手で入れるか、店名を直して取り直してください。</p>
       <div class="cards">${bad.slice(0,50).map(s => `
         <div class="card" onclick="openFromResult('${s.id}')">
           <b>${esc(s.name)}</b> <span class="mini">${esc(s.err||'')}</span>

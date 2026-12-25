@@ -185,7 +185,7 @@ VIEWS.find = () => {
     </div>
 
     ${DB.shops.length ? '' : `<div class="note mt">
-      まだ店が登録されていません。<a onclick="go('shops')">お店タブ</a>で追加するか、
+      まだ店が登録されていません。<a onclick="go('shops')">登録店タブ</a>で追加するか、
       <a onclick="go('data')">取込タブ</a>から Google マップの CSV を読み込んでください。</div>`}
   </div>`;
 };

@@ -11,7 +11,11 @@ VIEWS.result = () => {
   return `
   <div class="pad">
     <div class="row between mb">
-      <h2>結果 <span class="mini">${fmt(rows.length)} 軒</span></h2>
+      <h2>結果 <span class="mini">${fmt(rows.length)} 軒</span>
+        ${POS
+          ? ` <span class="mini">📍${esc(POS.label)}${Q.sort==='rate_dist'?'（My評価優先）':''}</span>`
+          : ` <span class="mini">📍起点なし（評価順）</span>`}
+      </h2>
       <button class="cond-edit" onclick="go('find')">🔁 条件を変える</button>
     </div>
 
@@ -19,16 +23,16 @@ VIEWS.result = () => {
     ${hidden ? `<p class="mini">位置が未取得の ${fmt(hidden)} 軒は距離で絞ったため除いています</p>` : ''}
 
     ${POS ? `
-      <label class="lbl mt">表示する範囲<span class="mini">（${esc(POS.label)}から徒歩で）</span></label>
-      <select class="fld" onchange="Q.radius=num(this.value); render();">
-        ${RADIUS_OPTS.map(([v,l]) =>
-          `<option value="${v}" ${num(Q.radius)===v?'selected':''}>${l}</option>`).join('')}
-      </select>
-      <label class="lbl mt">並び順</label>
-      <select class="fld" onchange="Q.sort=this.value; render();">
-        <option value="dist"      ${Q.sort!=='rate_dist'?'selected':''}>近い順</option>
-        <option value="rate_dist" ${Q.sort==='rate_dist'?'selected':''}>My評価優先（同評価は近い順）</option>
-      </select>` : ''}
+      <div class="row gap mt">
+        <select class="fld sm" onchange="Q.radius=num(this.value); render();">
+          ${RADIUS_OPTS.map(([v,l]) =>
+            `<option value="${v}" ${num(Q.radius)===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+        <select class="fld sm" onchange="Q.sort=this.value; render();">
+          <option value="dist"      ${Q.sort!=='rate_dist'?'selected':''}>近い順</option>
+          <option value="rate_dist" ${Q.sort==='rate_dist'?'selected':''}>My評価優先</option>
+        </select>
+      </div>` : ''}
 
     <div class="subtabs mt">
       <button class="${SEL.sub!=='map'?'on':''}" onclick="go('result',{sub:''})">リスト</button>
@@ -44,9 +48,6 @@ VIEWS.result = () => {
 /** いまの検索条件を文章で表す */
 function condHTML(){
   const p = [];
-  p.push(POS
-    ? (Q.sort === 'rate_dist' ? `📍 ${esc(POS.label)}（My評価優先）` : `📍 ${esc(POS.label)}から近い順`)
-    : '📍 起点なし（評価順）');
   if(Q.genres.length) p.push(genreLabels(Q.genres).join('・'));
   if(Q.kw)            p.push(`「${esc(Q.kw)}」`);
   if(Q.openOnly)      p.push('営業中');

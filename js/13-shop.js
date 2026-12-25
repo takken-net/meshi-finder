@@ -2,7 +2,7 @@
    13. お店の一覧・登録・編集
    ============================================================ */
 let EDIT = null;                 // 編集中の店（保存するまで DB には入れない）
-let SHOP_Q = { kw:'', sort:'new', only:'' };
+let SHOP_Q = { kw:'', sort:'new' };
 let V_EDIT = null;                // 編集中の訪問記録のID（null なら誰も編集していない）
 
 /* ------------------------------------------------------------
@@ -15,7 +15,7 @@ function shopListHTML(){
   return `
   <div class="pad">
     <div class="row between mb">
-      <h2>お店 <span class="mini">${DB.shops.length} 軒</span></h2>
+      <h2>登録店 <span class="mini">${DB.shops.length} 軒</span></h2>
       <button class="pri" onclick="addShop()">＋ 追加</button>
     </div>
 
@@ -27,15 +27,10 @@ function shopListHTML(){
 
     <div class="row gap mt">
       <select class="fld sm" onchange="SHOP_Q.sort=this.value; renderShopList()">
-        <option value="name"   ${SHOP_Q.sort==='name'  ?'selected':''}>名前順</option>
+        <option value="new_rate" ${SHOP_Q.sort==='new_rate'?'selected':''}>My評価順＋登録が新しい順</option>
         <option value="new"    ${SHOP_Q.sort==='new'   ?'selected':''}>登録が新しい順</option>
         <option value="rate"   ${SHOP_Q.sort==='rate'  ?'selected':''}>My評価順</option>
-        <option value="new_rate" ${SHOP_Q.sort==='new_rate'?'selected':''}>登録が新しい順＋My評価順</option>
-      </select>
-      <select class="fld sm" onchange="SHOP_Q.only=this.value; renderShopList()">
-        <option value=""        ${SHOP_Q.only===''       ?'selected':''}>すべて</option>
-        <option value="nopos"   ${SHOP_Q.only==='nopos'  ?'selected':''}>位置が未取得</option>
-        <option value="fav"     ${SHOP_Q.only==='fav'    ?'selected':''}>ピン留めのみ</option>
+        <option value="name"   ${SHOP_Q.sort==='name'  ?'selected':''}>名前順</option>
       </select>
     </div>
 
@@ -54,14 +49,12 @@ function shopListItemsHTML(){
   let list = DB.shops.slice();
   const kw = normName(SHOP_Q.kw);
   if(kw) list = list.filter(s => normName(`${s.name} ${s.memo} ${s.addr}`).includes(kw));
-  if(SHOP_Q.only === 'nopos') list = list.filter(s => s.lat == null);
-  if(SHOP_Q.only === 'fav')   list = list.filter(s => s.fav);
 
   if(SHOP_Q.sort === 'new')       list.sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||''));
   else if(SHOP_Q.sort === 'rate') list.sort((a,b) => num(b.myRate) - num(a.myRate) || a.nameKey.localeCompare(b.nameKey));
   else if(SHOP_Q.sort === 'new_rate')
-    list.sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||'')
-                     || num(b.myRate) - num(a.myRate) || a.nameKey.localeCompare(b.nameKey));
+    list.sort((a,b) => num(b.myRate) - num(a.myRate)
+                     || (b.createdAt||'').localeCompare(a.createdAt||'') || a.nameKey.localeCompare(b.nameKey));
   else                            list.sort((a,b) => a.nameKey.localeCompare(b.nameKey, 'ja'));
 
   if(!list.length) return emptyBox(

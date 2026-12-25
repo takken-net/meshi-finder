@@ -387,26 +387,22 @@ ok('& と " がエスケープされる',     listHtml.includes('&amp;') && list
 eq('一覧に3軒出る', (listHtml.match(/class="card"/g) || []).length, 3);
 
 /* 絞り込み */
-SHOP_Q = { kw:'こうじ', sort:'name', only:'' };
+SHOP_Q = { kw:'こうじ', sort:'name' };
 eq('キーワードで絞れる',   (shopListItemsHTML().match(/class="card"/g) || []).length, 1);
-SHOP_Q = { kw:'コウジ', sort:'name', only:'' };
+SHOP_Q = { kw:'コウジ', sort:'name' };
 eq('カタカナでも同じ店が出る', (shopListItemsHTML().match(/class="card"/g) || []).length, 1);
-SHOP_Q = { kw:'', sort:'name', only:'nopos' };
-eq('位置が未取得だけに絞れる', (shopListItemsHTML().match(/class="card"/g) || []).length, 2);
-SHOP_Q = { kw:'', sort:'name', only:'fav' };
-eq('ピン留めだけに絞れる',     (shopListItemsHTML().match(/class="card"/g) || []).length, 1);
-SHOP_Q = { kw:'', sort:'name', only:'' };
+SHOP_Q = { kw:'', sort:'name' };
 
-/* 「登録が新しい順＋My評価順」— 登録日を優先し、同じ日ならMy評価で並び替える */
-const nrA = putShop(newShop({ name:'新順テストA', createdAt:'2020-01-01', myRate:3 }));
-const nrB = putShop(newShop({ name:'新順テストB', createdAt:'2020-01-02', myRate:1 }));
-const nrC = putShop(newShop({ name:'新順テストC', createdAt:'2020-01-02', myRate:5 }));
-SHOP_Q = { kw:'新順テスト', sort:'new_rate', only:'' };
-const nrOrder = [...shopListItemsHTML().matchAll(/新順テスト[ABC]/g)].map(m => m[0]);
-eq('新しい日が先に来る',         nrOrder[2], '新順テストA');
-eq('同じ日ならMy評価が高い順',   nrOrder.slice(0,2).join(','), '新順テストC,新順テストB');
-delShop(nrA.id); delShop(nrB.id); delShop(nrC.id);
-SHOP_Q = { kw:'', sort:'name', only:'' };
+/* 「My評価順＋登録が新しい順」— 評価を優先し、同じ評価なら登録が新しい順に並び替える */
+const nrX = putShop(newShop({ name:'評価順テストX', createdAt:'2020-01-01', myRate:5 }));
+const nrY = putShop(newShop({ name:'評価順テストY', createdAt:'2020-01-02', myRate:5 }));
+const nrZ = putShop(newShop({ name:'評価順テストZ', createdAt:'2020-01-03', myRate:2 }));
+SHOP_Q = { kw:'評価順テスト', sort:'new_rate' };
+const nrOrder = [...shopListItemsHTML().matchAll(/評価順テスト[XYZ]/g)].map(m => m[0]);
+eq('評価の低い店は、新しくても後ろ',       nrOrder[2], '評価順テストZ');
+eq('同じ評価なら新しい方が先に来る', nrOrder.slice(0,2).join(','), '評価順テストY,評価順テストX');
+delShop(nrX.id); delShop(nrY.id); delShop(nrZ.id);
+SHOP_Q = { kw:'', sort:'name' };
 
 /* ============================================================
    9. リンク生成
@@ -692,23 +688,23 @@ noThrow('探す画面（取得中）',     () => VIEWS.find());
 GEO = 'ok';
 
 noThrow('結果画面（リスト）', () => VIEWS.result());
-ok('起点があれば範囲の選択欄が出る（リスト表示でも）', VIEWS.result().includes('表示する範囲'));
-ok('起点があれば並び順の選択欄も出る',                 VIEWS.result().includes('並び順'));
+ok('起点があれば範囲の選択欄が出る（リスト表示でも）', VIEWS.result().includes('徒歩5分以内'));
+ok('起点があれば並び順の選択欄も出る',                 VIEWS.result().includes('My評価優先'));
 SEL.sub = 'map';
 noThrow('結果画面（地図）',   () => VIEWS.result());
-ok('地図表示でも範囲の選択欄が出る', VIEWS.result().includes('表示する範囲'));
+ok('地図表示でも範囲の選択欄が出る', VIEWS.result().includes('徒歩5分以内'));
 SEL.sub = '';
 
 const posBefore = POS;
 POS = null;
-ok('起点が無ければ範囲の選択欄は出さない',   !VIEWS.result().includes('表示する範囲'));
-ok('起点が無ければ並び順の選択欄も出さない', !VIEWS.result().includes('並び順'));
+ok('起点が無ければ範囲の選択欄は出さない',   !VIEWS.result().includes('徒歩5分以内'));
+ok('起点が無ければ並び順の選択欄も出さない', !VIEWS.result().includes('My評価優先'));
 POS = posBefore;
 
 Q.sort = 'rate_dist';
-ok('並び順をMy評価優先にすると要約文言が変わる', condHTML().includes('My評価優先'));
+ok('並び順をMy評価優先にするとヘッダーの文言が変わる', VIEWS.result().includes('（My評価優先）'));
 Q.sort = 'dist';
-ok('近い順のときは要約文言が「から近い順」', condHTML().includes('から近い順'));
+ok('近い順のときはヘッダーに起点名だけ出る', !VIEWS.result().includes('（My評価優先）'));
 
 Q.radius = 840;
 ok('選択欄にいまの範囲が反映される', /value="840"[^>]*selected/.test(VIEWS.result()));
