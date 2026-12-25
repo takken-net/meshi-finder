@@ -86,6 +86,12 @@ const routeUrl = sh => sh.lat != null
   ? `https://www.google.com/maps/dir/?api=1&destination=${sh.lat},${sh.lng}`
   : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(sh.name)}`;
 
+/** 店のGoogle情報（評価・営業時間など）を新しいタブで開く */
+function openGoogleInfo(id){
+  const s = shopOf(id);
+  if(s) window.open(mapsUrl(s), '_blank', 'noopener');
+}
+
 /* インスタ・TikTok は「店のページ」という概念が無いため、店名での検索を開く。
    スマホではアプリが起動する。投稿の多い店ほどよく当たる */
 const instaUrl  = sh => `https://www.instagram.com/explore/tags/${encodeURIComponent(String(sh.name||'').replace(/[\s　#＃]/g,''))}/`;

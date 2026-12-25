@@ -721,7 +721,22 @@ Q.kw = '';
 PICK = roulette(currentRows());
 SEL.sub = 'pick';
 noThrow('ルーレット結果の画面', () => VIEWS.result());
+ok('出た店をタップするとGoogle情報を開く設定になっている',
+   VIEWS.result().includes(`onclick="openGoogleInfo('${PICK.s.id}')"`));
 SEL.sub = ''; PICK = null;
+
+/* openGoogleInfo — mapsUrl の正しい店に対して呼ばれること（実際のタブは開かない） */
+{
+  const realOpen = window.open;
+  let opened = null;
+  window.open = (url) => { opened = url; };
+  openGoogleInfo(DB.shops[0].id);
+  eq('正しい店のGoogle情報URLが開かれる', opened, mapsUrl(DB.shops[0]));
+  opened = null;
+  openGoogleInfo('S-notfound');
+  eq('存在しないIDでは何も開かない', opened, null);
+  window.open = realOpen;
+}
 
 /* 条件の要約 */
 Q = { genres:['izakaya'], kw:'つけ麺', openOnly:true, radius:840, rate:4 };

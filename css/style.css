@@ -182,7 +182,7 @@ select.fld{ appearance:none; padding-right:28px;
 .map{ height:60vh; min-height:320px; margin-top:12px; border-radius:var(--r); overflow:hidden;
       border:1px solid var(--line); background:var(--card); }
 
-.pick{ padding:22px 18px; margin-top:8px; text-align:center;
+.pick{ padding:22px 18px; margin-top:8px; text-align:center; cursor:pointer;
        border:2px solid var(--acc); border-radius:var(--r); background:var(--card); }
 .pick > b{ display:block; font-size:22px; margin-bottom:10px; }
 .pick .tags{ justify-content:center; }

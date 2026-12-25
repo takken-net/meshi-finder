@@ -103,7 +103,7 @@ function pickHTML(){
       <button class="cond-edit" onclick="go('find')">🔁 条件を変える</button>
     </div>
 
-    <div class="pick">
+    <div class="pick" onclick="openGoogleInfo('${s.id}')">
       <b>${esc(s.name)}</b>
       <div class="tags">
         ${openBadge(s)}
@@ -111,6 +111,7 @@ function pickHTML(){
         ${PICK.dist != null ? `<span class="tag alt">${distLabel(PICK.dist)}</span>` : ''}
       </div>
       ${s.memo ? `<p class="mini">${esc(s.memo)}</p>` : ''}
+      <p class="mini">タップでGoogleの情報を見る</p>
     </div>
 
     <div class="row gap mt">
